@@ -101,6 +101,10 @@
   .stepdots i{width:8px; height:8px; border-radius:50%; background:#33396b;}
   .stepdots i.on{background:var(--gold);}
   .quote{border-left:3px solid var(--pink); padding-left:12px; color:var(--dim); font-style:italic; margin:10px 0;}
+  .protip{background:rgba(255,210,74,.07); border-left:3px solid var(--gold);
+    border-radius:0 12px 12px 0; padding:10px 14px; margin:12px 0;
+    font-size:13.5px; color:var(--dim); line-height:1.55;}
+  .protip b{color:var(--gold);}
   .flipcard{background:var(--card2); border-radius:12px; padding:12px; margin-bottom:8px;}
   .flipcard .from{color:var(--red); text-decoration:line-through; opacity:.7;}
   .flipcard .to{color:var(--green); font-weight:700; margin-top:4px;}
@@ -179,6 +183,7 @@
       <textarea id="flip-mate" placeholder="e.g. You made one bad pass but you also set up a goal..."></textarea>
       <p><b>3. Flip it.</b> Rewrite the thought the way a good coach would say it — honest, but fair.</p>
       <textarea id="flip-out" placeholder="e.g. I made a couple of mistakes AND I did a lot right. I'm training the hard stuff."></textarea>
+      <div id="tip-flip"></div>
       <button class="big" onclick="saveFlip()">Save flip (+15 XP)</button>
       <div id="flip-list" style="margin-top:16px"></div>
       <button class="ghost" onclick="show('gym')">← Back to Mind Gym</button>
@@ -200,6 +205,7 @@
       <button class="big" onclick="saveReset()">Save my Reset Move (+20 XP)</button>
       <button class="big secondary" onclick="practiceReset()" id="practice-btn">⏱️ Practise it (10 seconds)</button>
       <p id="practice-out" style="text-align:center; font-size:20px; font-weight:800;"></p>
+      <div id="tip-reset"></div>
       <button class="ghost" onclick="show('gym')">← Back to Mind Gym</button>
     </div>
   </div>
@@ -221,6 +227,7 @@
       <p class="dim">Your brain replays mistakes automatically. Good moments need to be saved on purpose — that's what this reel is for. Anything counts: a great pass, a solid serve, trying something hard.</p>
       <textarea id="hl-in" placeholder="What went well today?"></textarea>
       <button class="big" onclick="addHighlight()">Add to my reel (+10 XP)</button>
+      <div id="tip-highlights"></div>
       <div id="hl-list" style="margin-top:16px"></div>
     </div>
   </div>
@@ -361,11 +368,13 @@ function renderDebrief(){
     el.innerHTML=`<h2>Three things that went well</h2>
     <p class="dim">This comes FIRST, always. Your brain spots mistakes automatically — spotting the good stuff is the skill you're training. Nothing is too small.</p>
     ${[0,1,2].map(i=>`<input type="text" id="win${i}" value="${esc(deb.wins[i])}" placeholder="${['e.g. my first touch was clean','e.g. I kept chasing every ball','e.g. I stayed calm after going a break down'][i]}">`).join('')}
+    ${tip('wins')}
     <button class="big" onclick="debWins()">Next</button>`;
   } else if(s===2){
     el.innerHTML=`<h2>Effort score</h2>
     <p class="dim">Not the result. Not the mistakes. How hard did you try, out of 5? Effort is the only thing 100% in your control — so it's the score that matters most here.</p>
     <div class="stars" id="stars">${[1,2,3,4,5].map(i=>`<span onclick="deb.effort=${i};renderDebrief()" class="${deb.effort>=i?'on':''}">⭐</span>`).join('')}</div>
+    ${tip('effort')}
     <button class="big" onclick="debNext()" ${deb.effort?'':'disabled'}>Next</button>`;
   } else if(s===3){
     el.innerHTML=`<h2>Training data</h2>
@@ -374,12 +383,14 @@ function renderDebrief(){
     <textarea id="deb-data" placeholder="e.g. I rushed my serve when I got frustrated">${esc(deb.data)}</textarea>
     <p><b>What will you train because of it?</b></p>
     <textarea id="deb-train" placeholder="e.g. practise my serve routine — bounce, breathe, look at target">${esc(deb.train)}</textarea>
+    ${tip('data')}
     <button class="big" onclick="debData()">Next</button>`;
   } else if(s===4){
     el.innerHTML=`<h2>The teammate test</h2>
     <p class="dim">Imagine your best mate played EXACTLY the game you just played — same good stuff, same mistakes. What would you honestly say to them?</p>
     <textarea id="deb-mate" placeholder="e.g. You had a strong game — one rough patch doesn't wreck it.">${esc(deb.mate)}</textarea>
     <p class="dim">Now here's the trick: you're allowed to say that to yourself. Same rules for you as for your mates.</p>
+    ${tip('mate')}
     <button class="big" onclick="debMate()">Next</button>`;
   } else {
     el.innerHTML=`<h2>Debrief complete 🎉</h2>
@@ -469,7 +480,29 @@ const PROS=[
  {t:'⚽ Mohamed Salah', s:'Salah misses far more shots than he scores — that\'s true of every striker in history. Analysts call good misses "good decisions with bad outcomes." Coaches WANT players who keep shooting. The player who stops trying things is the one who worries them.'},
  {t:'📺 Every anime hero ever', s:'Think about any training arc: the hero starts by failing constantly. Falling, losing, getting back up — that IS the arc. Nobody watches a show where the hero is perfect in episode one. The failures are what make the power-up mean something. You\'re in your training arc right now.'},
  {t:'🧠 The science bit', s:'Your brain has a built-in "negativity bias" — it remembers mistakes more strongly than wins, because thousands of years ago missing a danger was deadly. It\'s not evidence you played badly. It\'s just old brain wiring. The Highlight Reel exists to balance the scales.'},
- {t:'🎮 Speedrunners', s:'People who speedrun games fail thousands of times on the same section — and they call each failed run "an attempt", never "a disaster". They know resets are the price of mastery. Imagine rage-quitting Mario after one missed jump. Ridiculous, right? Same logic applies on the pitch.'}
+ {t:'🎮 Speedrunners', s:'People who speedrun games fail thousands of times on the same section — and they call each failed run "an attempt", never "a disaster". They know resets are the price of mastery. Imagine rage-quitting Mario after one missed jump. Ridiculous, right? Same logic applies on the pitch.'},
+ {t:'🇧🇷 Pelé', s:'When Brazil lost the 1950 World Cup final at home, nine-year-old Pelé found his father crying and promised him he\'d win a World Cup one day. Eight years later, aged 17, he did — scoring twice in the final. He won three in the end. His famous line: "Everything is practice."'},
+ {t:'🇫🇷 Kylian Mbappé', s:'Euro 2020: France knocked out on penalties, and Mbappé missed the decisive one. A whole country\'s frustration landed on him. Eighteen months later he scored a HAT-TRICK in the World Cup final and buried every penalty he took, including in the shootout. You don\'t fix a miss by never shooting again. You fix it by taking the next one.'},
+ {t:'🇦🇺 Ange Postecoglou', s:'An Aussie coach nobody in Europe rated. He won the league in Australia, then Japan, then Scotland — and at every step the experts said his attacking style would fail at the next level. His answer never changed: "We never stop, mate." Whatever level you move up to, doubters come free with the ticket. Ange just keeps playing his way.'},
+ {t:'🇩🇪 Toni Kroos', s:'One of the most precise passers in football history — about 93% accuracy. Flip that around: one of the BEST EVER misplaced several passes every single match, and planned for it. Bayern let him go; Real Madrid built their midfield around him and he retired with six Champions League titles. Even perfection-level players budget for mistakes.'},
+ {t:'🇫🇷 Zinedine Zidane', s:'World Cup 1998: France\'s biggest star got sent off in the group stage and banned for two matches. Imagine the harsh voice in his head that week. He came back for the final and scored two headers to win France their first ever World Cup. Your worst moment and your best moment can live in the same tournament.'},
+ {t:'🏴󠁧󠁢󠁥󠁮󠁧󠁿 Harry Kane', s:'Released by Arsenal\'s academy at EIGHT years old. Sent on loan to small clubs where he sometimes barely got a game. He just kept training and scoring wherever he was — and became England\'s record goalscorer and captain. He also missed a huge World Cup penalty in 2022... and stayed on penalties, and kept scoring them.'},
+ {t:'🇩🇪 Thomas Müller', s:'Never the fastest, strongest or most skilful player on any pitch he\'s stood on. So he invented his own position — "Raumdeuter", the space interpreter — and won a World Cup with his brain. He was dropped by Germany in 2019 and worked his way back. And nobody in football laughs at their own misses more. Joy plus brains beats raw talent.'},
+ {t:'🔴 Jürgen Klopp', s:'As a player Klopp joked that his feet were fifth division but his head was first division. As a manager he lost six finals almost in a row and got called a bottler — then won the Champions League and Liverpool\'s first league title in 30 years. He called his team "mentality monsters": players who never let the last defeat decide the next result.'},
+ {t:'🏴󠁧󠁢󠁳󠁣󠁴󠁿 Andy Robertson', s:'Released by Celtic as a teenager for being too small. While playing amateur football he tweeted: "Life at this age is rubbish without money #needajob". Seven years later he lifted the Champions League with Liverpool, and he captains Scotland. Rejection was data, not a verdict.'},
+ {t:'🇳🇱 Virgil van Dijk', s:'Washed dishes in a restaurant as a teenager while big clubs ignored him. Climbed the long way: Groningen, Celtic, Southampton, Liverpool — then best defender in the world. Then a serious knee injury wiped out a whole season, and he rebuilt himself back to captaining club and country. Two big setbacks, two comebacks.'},
+ {t:'🇭🇺 Dominik Szoboszlai', s:'Those thunderbolt free kicks? As a kid in Hungary he did thousands of extra reps with his dad while his mates were at parties. When you watch Szoboszlai hit one into the top corner, you\'re not watching talent — you\'re watching the reps nobody saw.'},
+ {t:'🏴󠁧󠁢󠁥󠁮󠁧󠁿 Jude Bellingham', s:'At 17 he left England and moved alone to Germany, because Dortmund offered more actual first-team football than the comfortable options. Birmingham retired his shirt number when he left. He keeps choosing the path with the most learning, not the most comfort — and it took him to Real Madrid.'},
+ {t:'🔴 Trent Alexander-Arnold', s:'A local Liverpool lad who\'s been told his defending isn\'t good enough about a thousand times. Instead of sulking, he kept adding weapons — and his cheeky quick corner against Barcelona in 2019, when Liverpool were 3–0 down from the first leg, set up one of the most famous goals ever. Staying switched on AFTER things go wrong is a skill you can train.'},
+ {t:'🎾 Carlos Alcaraz', s:'French Open 2023: Alcaraz got so tense playing Djokovic that his whole body cramped up — he admitted the pressure did it, not his legs. One month later he tried something different: he told himself to SMILE on court in the big moments. He beat Djokovic in a five-set Wimbledon final. Same player, new self-talk, different ending.'},
+ {t:'🇦🇺 Alex de Minaur', s:'The "Demon" is almost never the biggest hitter on court. His superpower is simpler: he runs for EVERY ball like it\'s match point. Effort is the one stat he refuses to lose, ever — and it\'s carried him into the world\'s top 10. Talent decides your starting point. Effort decides your direction.'},
+ {t:'🇯🇵 Wataru Endō', s:'When Liverpool signed Endō at 30, pundits shrugged — too old, just a backup. He said nothing and kept winning tackles until Anfield sang his name. He captains Japan (遠藤航, if you want to impress your teachers). Steady, unglamorous work gets noticed eventually. Every time.'},
+ {t:'🎸 Ed Sheeran', s:'Ed describes songwriting as a dirty tap: turn it on and muddy water comes out first — keep it running and it turns clear. His early songs were bad, and they were SUPPOSED to be: that was the dirty water on its way out. He also played about 300 tiny gigs a year before anyone knew his name. Guitar practice works exactly the same way.'},
+ {t:'🇰🇷 BTS', s:'They started at a tiny company that was nearly bankrupt while the big labels\' groups got everything. They practised choreography for 10+ hours a day and posted covers hardly anyone watched. Years of that — then they sold out Wembley Stadium. Nobody\'s first dance practice looks like a stadium show. Nobody\'s.'},
+ {t:'🎤 Oasis', s:'Before your time, this one — two brothers from Manchester who became one of the biggest bands of the 90s (ask Dad, he\'ll definitely-maybe have opinions). In 1993 they weren\'t even booked to play the tiny Glasgow club where they got discovered — they talked their way onto the stage and played anyway. Luck has a favourite: people who show up.'},
+ {t:'🇧🇪 Stromae', s:'A Belgian superstar — "Papaoutai", "Alors on danse". At the very top, he became exhausted and unwell, and stepped away from music for years. People said he was finished. He rested, recovered, and came back with a No.1 album. Remember this one: rest isn\'t quitting. Sometimes rest IS the training.'},
+ {t:'🇸🇪 The Hives', s:'A Swedish rock band who decided to ACT like the best band in the world before anyone agreed — matching suits and all. They even went 11 years between albums and came back sharper. Their secret is on the label: confidence isn\'t something you\'re born with. It\'s a suit. You put it on, and you grow into it.'},
+ {t:'🇮🇪 U2', s:'Also before your time — an Irish band, one of the biggest ever, formed in 1976 when a schoolkid pinned a note on the school noticeboard looking for bandmates. Famous fact: they could barely play their instruments, so instead of covers they wrote their OWN songs, simple enough to actually play. Being bad at the start isn\'t a problem. It\'s literally how every band begins.'}
 ];
 let proIdx=Math.floor(Math.random()*PROS.length);
 function nextPro(){ proIdx=(proIdx+1)%PROS.length; renderPro(); addXP(2); }
@@ -526,6 +559,49 @@ function renderBadges(){
     </div>`).join('');
 }
 
+// ---------- coach's corner tips ----------
+const TIPS={
+ wins:[
+  "<b>Klopp</b> was famous for reminding his players what they did WELL after a defeat. Mentality monsters are built on noticing the good stuff, especially on bad days.",
+  "<b>Thomas Müller</b> misplaces passes in every match and still plays with a grin. Joy first, analysis second.",
+  "<b>Andy Robertson</b> went from tweeting #needajob to lifting the Champions League. Small wins stack — write yours down."
+ ],
+ effort:[
+  "<b>Alex de Minaur</b> is rarely the most talented player on court — but he runs for EVERY ball. Effort is the one stat he refuses to lose.",
+  "<b>Wataru Endō</b> built a whole career on effort nobody noticed at first. Anfield noticed eventually.",
+  "<b>Pelé</b> put it in three words: \"Everything is practice.\""
+ ],
+ data:[
+  "<b>Toni Kroos</b> hit about 93% of his passes — meaning one of the best EVER missed several every match, and planned for it.",
+  "<b>Harry Kane</b> missed a World Cup penalty in 2022. He stayed England's penalty taker — and kept scoring them.",
+  "<b>Ange Postecoglou</b> heard \"it won't work at this level\" in three different countries. He treated it as noise, not data."
+ ],
+ mate:[
+  "<b>Carlos Alcaraz</b> literally tells himself to SMILE on court in the biggest moments. Kind self-talk isn't soft — it beat Djokovic in a Wimbledon final.",
+  "<b>Klopp's</b> superpower was making players feel backed straight after a mistake. Be your own Klopp.",
+  "<b>Jude Bellingham</b> moved to Germany alone at 17. The voice in your head is your teammate for life — train it to be a good one."
+ ],
+ flip:[
+  "<b>Ed Sheeran</b> calls early songwriting a dirty tap: let the muddy water run and clear water follows. A harsh thought is dirty water — let it run through, then write the clear version.",
+  "<b>Zidane</b> went from a red card to scoring twice in a World Cup final IN THE SAME TOURNAMENT. \"I ruined everything\" is almost never true.",
+  "<b>The Hives</b> treat confidence like a suit: you put it on before you feel it, and grow into it."
+ ],
+ reset:[
+  "<b>Mbappé</b> missed the decisive Euro penalty — then hit a hat-trick in a World Cup final. That's what a full reset looks like.",
+  "<b>Stromae</b> stepped away from music for years and came back with a No.1 album. Rest isn't quitting — sometimes rest IS the training.",
+  "<b>Trent's</b> famous quick corner came AFTER a 3-0 defeat. Reset fast, stay switched on — chances hide right after mistakes."
+ ],
+ highlights:[
+  "<b>U2</b> couldn't play covers, so they wrote their own songs. Your reel is yours — nobody else's highlights count here.",
+  "<b>BTS</b> practised 10+ hours a day when nobody was watching. The reel is where you get to watch yourself improving.",
+  "<b>Szoboszlai's</b> free kicks are thousands of unseen reps. Some of today's highlights are reps nobody saw but you."
+ ]
+};
+function tip(cat){
+  const arr=TIPS[cat]; if(!arr) return '';
+  return '<div class="protip">'+arr[Math.floor(Math.random()*arr.length)]+'</div>';
+}
+
 // ---------- misc ----------
 const MISSIONS=[
  'Save one highlight from today — anything counts.',
@@ -564,6 +640,10 @@ function render(){
       '🌬️ Breathe out → 🗣️ <b>"'+esc(S.reset.phrase)+'"</b> → ✋ '+esc(S.reset.action)+
       '<br><span class="dim">10 seconds. Then the mistake is history.</span>';
   }
+  ['flip','reset','highlights'].forEach(c=>{
+    const el=document.getElementById('tip-'+c);
+    if(el && !el.innerHTML) el.innerHTML=tip(c);
+  });
   renderFlips(); renderHighlights(); renderBadges(); renderPro(); renderChips();
 }
 render();
