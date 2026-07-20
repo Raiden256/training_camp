@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Training Camp">
+<meta name="theme-color" content="#0a0e27">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<title>Training Camp</title>
+<style>
+  :root{
+    --bg:#0a0e27; --card:#171b3a; --card2:#232a55; --ink:#f2f3ff; --dim:#9aa0d0;
+    --gold:#ffd24a; --green:#34e89e; --blue:#22d3ee; --pink:#ff5fa2; --red:#ff6b6b;
+    --purple:#8b5cf6; --radius:20px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{margin:0; font-family:-apple-system,"SF Pro Rounded","Segoe UI",Roboto,sans-serif;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(139,92,246,.32), transparent 60%),
+      radial-gradient(700px 420px at -10% 30%, rgba(34,211,238,.18), transparent 60%),
+      radial-gradient(800px 500px at 50% 110%, rgba(255,95,162,.15), transparent 60%),
+      linear-gradient(160deg,#0a0e27 0%,#151040 55%,#0a1b33 100%);
+    background-attachment:fixed;
+    color:var(--ink); min-height:100vh; padding-bottom:96px;}
+  header{padding:20px 20px 8px; text-align:center;}
+  header .logo{width:56px; height:56px; margin:0 auto 6px; border-radius:16px;
+    background:linear-gradient(140deg,var(--purple),var(--blue));
+    display:flex; align-items:center; justify-content:center; font-size:32px;
+    box-shadow:0 6px 22px rgba(139,92,246,.5);}
+  header h1{margin:0; font-size:27px; letter-spacing:.5px; font-weight:800;
+    background:linear-gradient(90deg,var(--gold),var(--pink),var(--blue));
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;}
+  header .sub{color:var(--dim); font-size:14px; margin-top:2px;}
+  .wrap{max-width:640px; margin:0 auto; padding:12px 16px;}
+  .card{background:linear-gradient(170deg,rgba(139,92,246,.14),rgba(23,27,58,.9) 40%),var(--card);
+    border:1px solid rgba(139,92,246,.25); border-radius:var(--radius); padding:18px;
+    margin-bottom:14px; box-shadow:0 8px 28px rgba(0,0,0,.35);}
+  .card h2{margin:0 0 8px; font-size:19px;}
+  .card p{margin:6px 0; line-height:1.5;}
+  .dim{color:var(--dim); font-size:14px;}
+  .xpbar{background:#0c1030; border-radius:12px; height:20px; overflow:hidden; margin:8px 0;
+    border:1px solid rgba(34,211,238,.25);}
+  .xpfill{height:100%; background:linear-gradient(90deg,var(--blue),var(--purple),var(--pink));
+    background-size:200% 100%; animation:shimmer 3s linear infinite;
+    border-radius:12px; transition:width .6s ease; min-width:6px;
+    box-shadow:0 0 12px rgba(139,92,246,.7);}
+  @keyframes shimmer{0%{background-position:0% 0;}100%{background-position:200% 0;}}
+  .row{display:flex; gap:10px; flex-wrap:wrap;}
+  .stat{flex:1; min-width:80px; background:var(--card2); border:1px solid rgba(139,92,246,.25);
+    border-radius:14px; padding:12px; text-align:center;}
+  .stat .n{font-size:24px; font-weight:800; color:var(--gold); text-shadow:0 0 14px rgba(255,210,74,.45);}
+  .stat .l{font-size:12px; color:var(--dim);}
+  button{font-family:inherit; border:none; border-radius:14px; padding:14px 18px; font-size:16px;
+    font-weight:700; cursor:pointer; color:#0a0e27;
+    background:linear-gradient(135deg,#ffd24a,#ff9f2e);
+    box-shadow:0 4px 16px rgba(255,159,46,.35);}
+  button:active{transform:scale(.97);}
+  button.secondary{background:var(--card2); color:var(--ink);
+    border:1px solid rgba(34,211,238,.3); box-shadow:none;}
+  button.ghost{background:transparent; color:var(--dim); font-weight:600;}
+  button.big{width:100%; padding:16px; font-size:17px; margin-top:10px;}
+  button:disabled{opacity:.4;}
+  textarea,input[type=text]{width:100%; background:#101430; border:1.5px solid #33396b; color:var(--ink);
+    border-radius:12px; padding:12px; font-size:16px; font-family:inherit; margin-top:6px;}
+  textarea{min-height:64px; resize:vertical;}
+  nav{position:fixed; bottom:0; left:0; right:0; background:rgba(16,20,48,.96);
+    backdrop-filter:blur(10px); display:flex; justify-content:space-around;
+    padding:8px 4px calc(8px + env(safe-area-inset-bottom)); border-top:1px solid #2a3060;}
+  nav button{background:none; color:var(--dim); font-size:12px; font-weight:600; padding:6px 8px;
+    display:flex; flex-direction:column; align-items:center; gap:2px;}
+  nav button .ico{font-size:22px;}
+  nav button.active{color:var(--gold); text-shadow:0 0 16px rgba(255,210,74,.8);}
+  .screen{display:none;}
+  .screen.visible{display:block; animation:fade .25s ease;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+  .stars{display:flex; gap:8px; justify-content:center; margin:10px 0;}
+  .stars span{font-size:34px; opacity:.25; cursor:pointer; transition:transform .1s;}
+  .stars span.on{opacity:1; transform:scale(1.1);}
+  .chip{display:inline-block; background:var(--card2); border:1.5px solid #33396b; border-radius:999px;
+    padding:10px 16px; margin:4px; font-size:15px; cursor:pointer; font-weight:600;}
+  .chip.sel{border-color:var(--gold); color:var(--gold);}
+  .badge{display:flex; align-items:center; gap:12px; background:var(--card2); border-radius:14px;
+    padding:12px; margin-bottom:10px;}
+  .badge .bico{font-size:30px; filter:grayscale(1); opacity:.35;}
+  .badge.earned .bico{filter:none; opacity:1;}
+  .badge .bt{font-weight:700;}
+  .badge .bd{font-size:13px; color:var(--dim);}
+  .hl{background:var(--card2); border-radius:12px; padding:12px 14px; margin-bottom:8px; line-height:1.4;}
+  .hl .d{font-size:12px; color:var(--dim); margin-top:4px;}
+  .toast{position:fixed; top:16px; left:50%; transform:translateX(-50%) translateY(-80px);
+    background:var(--gold); color:#101430; font-weight:800; padding:12px 22px; border-radius:999px;
+    transition:transform .35s cubic-bezier(.34,1.56,.64,1); z-index:50; box-shadow:0 6px 20px rgba(0,0,0,.4);}
+  .toast.show{transform:translateX(-50%) translateY(0);}
+  .prostory{min-height:150px;}
+  .levelname{color:var(--gold); font-weight:800;}
+  .stepdots{display:flex; gap:6px; justify-content:center; margin-bottom:12px;}
+  .stepdots i{width:8px; height:8px; border-radius:50%; background:#33396b;}
+  .stepdots i.on{background:var(--gold);}
+  .quote{border-left:3px solid var(--pink); padding-left:12px; color:var(--dim); font-style:italic; margin:10px 0;}
+  .flipcard{background:var(--card2); border-radius:12px; padding:12px; margin-bottom:8px;}
+  .flipcard .from{color:var(--red); text-decoration:line-through; opacity:.7;}
+  .flipcard .to{color:var(--green); font-weight:700; margin-top:4px;}
+</style>
+</head>
+<body>
+<div class="toast" id="toast">+10 XP</div>
+<header>
+  <div class="logo">⚡</div>
+  <h1>Training Camp</h1>
+  <div class="sub">Every hero has a training arc.</div>
+</header>
+<div class="wrap">
+
+  <!-- HOME -->
+  <div class="screen visible" id="scr-home">
+    <div class="card">
+      <h2 id="home-level">Level 1 · <span class="levelname">Rookie</span></h2>
+      <div class="xpbar"><div class="xpfill" id="xpfill" style="width:2%"></div></div>
+      <div class="dim" id="xptext">0 XP</div>
+      <div class="row" style="margin-top:12px">
+        <div class="stat"><div class="n" id="st-streak">0</div><div class="l">Day streak</div></div>
+        <div class="stat"><div class="n" id="st-debriefs">0</div><div class="l">Debriefs</div></div>
+        <div class="stat"><div class="n" id="st-highlights">0</div><div class="l">Highlights</div></div>
+        <div class="stat"><div class="n" id="st-flips">0</div><div class="l">Thought flips</div></div>
+      </div>
+      <p class="dim" id="streak-note" style="margin-top:10px"></p>
+    </div>
+    <div class="card">
+      <h2>Today's mission</h2>
+      <p id="mission" class="dim"></p>
+      <button class="big" onclick="startDebrief()">📝 Do a match debrief</button>
+      <button class="big secondary" onclick="show('gym')">🧠 Train in the Mind Gym</button>
+      <button class="big secondary" onclick="show('highlights')">⭐ Add a highlight</button>
+    </div>
+    <div class="card">
+      <h2>Your Reset Move</h2>
+      <p id="home-reset" class="dim">You haven't built your Reset Move yet. It's your special move for wiping out a mistake mid-match. Build it in the Mind Gym.</p>
+    </div>
+    <div class="card">
+      <h2>💾 Save game</h2>
+      <p class="dim" id="backup-note">Back up your progress so your streak, XP and badges can never be lost — save the file to iCloud Drive or send it to Dad. Do it once a week.</p>
+      <button class="big secondary" onclick="doBackup()">⬇️ Save backup file</button>
+      <button class="big secondary" onclick="document.getElementById('restore-input').click()">⬆️ Restore from backup</button>
+      <input type="file" id="restore-input" accept=".json,application/json" style="display:none" onchange="doRestore(event)">
+    </div>
+  </div>
+
+  <!-- DEBRIEF -->
+  <div class="screen" id="scr-debrief">
+    <div class="card">
+      <div class="stepdots" id="dots"></div>
+      <div id="deb-steps"></div>
+    </div>
+  </div>
+
+  <!-- MIND GYM -->
+  <div class="screen" id="scr-gym">
+    <div class="card">
+      <h2>🧠 Mind Gym</h2>
+      <p class="dim">Pros train their minds like they train their feet. Pick a drill.</p>
+      <button class="big" onclick="show('flip')">🔄 Thought Flip</button>
+      <button class="big secondary" onclick="show('reset')">⚡ Build your Reset Move</button>
+      <button class="big secondary" onclick="show('pros')">🏆 Pro Files</button>
+    </div>
+  </div>
+
+  <!-- THOUGHT FLIP -->
+  <div class="screen" id="scr-flip">
+    <div class="card">
+      <h2>🔄 Thought Flip</h2>
+      <p class="dim">Catch a harsh thought, put it on trial, flip it into a coach-thought. Harsh thoughts feel true — that doesn't mean they are.</p>
+      <p><b>1. What did the harsh voice say?</b></p>
+      <textarea id="flip-in" placeholder="e.g. I played terribly. I always mess up."></textarea>
+      <p><b>2. The teammate test.</b> If your best mate said this about their own game, what would you tell them?</p>
+      <textarea id="flip-mate" placeholder="e.g. You made one bad pass but you also set up a goal..."></textarea>
+      <p><b>3. Flip it.</b> Rewrite the thought the way a good coach would say it — honest, but fair.</p>
+      <textarea id="flip-out" placeholder="e.g. I made a couple of mistakes AND I did a lot right. I'm training the hard stuff."></textarea>
+      <button class="big" onclick="saveFlip()">Save flip (+15 XP)</button>
+      <div id="flip-list" style="margin-top:16px"></div>
+      <button class="ghost" onclick="show('gym')">← Back to Mind Gym</button>
+    </div>
+  </div>
+
+  <!-- RESET MOVE -->
+  <div class="screen" id="scr-reset">
+    <div class="card">
+      <h2>⚡ Your Reset Move</h2>
+      <p class="dim">Every pro has one. Federer straightened his strings. Keepers touch the crossbar. After a mistake you get <b>10 seconds</b> to run your Reset Move — then the point is history and the next play is all that exists.</p>
+      <p><b>1. Breathe:</b> one slow breath out (like fogging a window).</p>
+      <p><b>2. Say your reset phrase</b> (in your head):</p>
+      <div id="phrase-chips"></div>
+      <input type="text" id="phrase-custom" placeholder="...or write your own">
+      <p style="margin-top:12px"><b>3. Do your physical action:</b></p>
+      <div id="action-chips"></div>
+      <input type="text" id="action-custom" placeholder="...or write your own">
+      <button class="big" onclick="saveReset()">Save my Reset Move (+20 XP)</button>
+      <button class="big secondary" onclick="practiceReset()" id="practice-btn">⏱️ Practise it (10 seconds)</button>
+      <p id="practice-out" style="text-align:center; font-size:20px; font-weight:800;"></p>
+      <button class="ghost" onclick="show('gym')">← Back to Mind Gym</button>
+    </div>
+  </div>
+
+  <!-- PRO FILES -->
+  <div class="screen" id="scr-pros">
+    <div class="card">
+      <h2>🏆 Pro Files</h2>
+      <div class="prostory" id="prostory"></div>
+      <button class="big" onclick="nextPro()">Next story →</button>
+      <button class="ghost" onclick="show('gym')">← Back to Mind Gym</button>
+    </div>
+  </div>
+
+  <!-- HIGHLIGHTS -->
+  <div class="screen" id="scr-highlights">
+    <div class="card">
+      <h2>⭐ Highlight Reel</h2>
+      <p class="dim">Your brain replays mistakes automatically. Good moments need to be saved on purpose — that's what this reel is for. Anything counts: a great pass, a solid serve, trying something hard.</p>
+      <textarea id="hl-in" placeholder="What went well today?"></textarea>
+      <button class="big" onclick="addHighlight()">Add to my reel (+10 XP)</button>
+      <div id="hl-list" style="margin-top:16px"></div>
+    </div>
+  </div>
+
+  <!-- BADGES -->
+  <div class="screen" id="scr-badges">
+    <div class="card">
+      <h2>🎖️ Badges</h2>
+      <div id="badge-list"></div>
+    </div>
+  </div>
+
+</div>
+
+<nav>
+  <button id="nav-home" class="active" onclick="show('home')"><span class="ico">🏕️</span>Camp</button>
+  <button id="nav-debrief" onclick="startDebrief()"><span class="ico">📝</span>Debrief</button>
+  <button id="nav-gym" onclick="show('gym')"><span class="ico">🧠</span>Mind Gym</button>
+  <button id="nav-highlights" onclick="show('highlights')"><span class="ico">⭐</span>Reel</button>
+  <button id="nav-badges" onclick="show('badges')"><span class="ico">🎖️</span>Badges</button>
+</nav>
+
+<script>
+// ---------- state ----------
+const KEY='trainingCampV1';
+let S = load();
+function blank(){ return {xp:0, debriefs:[], highlights:[], flips:[], reset:null, badges:[], streak:0, bestStreak:0, lastActive:null}; }
+function load(){
+  let d=null;
+  try{ d=JSON.parse(localStorage.getItem(KEY)); }catch(e){}
+  return Object.assign(blank(), d||{});
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+
+// ---------- streak ----------
+function localDay(d){ const x=new Date(d); return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); }
+function touchStreak(){
+  const today=localDay(new Date());
+  if(S.lastActive===today) return;
+  if(S.lastActive){
+    const gap=Math.round((new Date(today)-new Date(S.lastActive))/86400000);
+    // one missed day is a rest day — even pros have recovery days
+    S.streak = (gap<=2) ? (S.streak||0)+1 : 1;
+  } else S.streak=1;
+  S.bestStreak=Math.max(S.bestStreak||0, S.streak);
+  S.lastActive=today; save();
+}
+function streakAlive(){
+  if(!S.lastActive) return false;
+  const gap=Math.round((new Date(localDay(new Date()))-new Date(S.lastActive))/86400000);
+  return gap<=1; // today or yesterday keeps the flame lit; a rest day is allowed on return
+}
+
+// ---------- backup & restore ----------
+function doBackup(){
+  const name='training-camp-backup-'+localDay(new Date())+'.json';
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  const file=new File([blob],name,{type:'application/json'});
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    navigator.share({files:[file], title:'Training Camp backup'}).catch(()=>{});
+  } else {
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob); a.download=name;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  S.lastBackup=localDay(new Date()); save(); render();
+}
+function doRestore(ev){
+  const f=ev.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=function(){
+    try{
+      const d=JSON.parse(r.result);
+      if(typeof d.xp!=='number' || !Array.isArray(d.debriefs)) throw new Error('bad');
+      S=Object.assign(blank(), d); save(); render();
+      addXP(0,'✅ Progress restored!');
+    }catch(e){ alert("That file doesn't look like a Training Camp backup."); }
+  };
+  r.readAsText(f); ev.target.value='';
+}
+
+const LEVELS=[
+  [0,'Rookie'],[100,'Rising Star'],[250,'Squad Player'],[450,'Playmaker'],
+  [700,'Vice-Captain'],[1000,'Captain'],[1400,'Club Legend'],[2000,'World Class']
+];
+function levelInfo(){
+  let li=0;
+  for(let i=0;i<LEVELS.length;i++){ if(S.xp>=LEVELS[i][0]) li=i; }
+  const cur=LEVELS[li], next=LEVELS[li+1];
+  const pct = next ? Math.min(100, Math.round(100*(S.xp-cur[0])/(next[0]-cur[0]))) : 100;
+  return {n:li+1, name:cur[1], pct, next: next? next[0]-S.xp : 0};
+}
+function addXP(n, msg){
+  if(n>0) touchStreak();
+  S.xp+=n; save(); render();
+  const t=document.getElementById('toast');
+  t.textContent = msg || ('+'+n+' XP');
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+// ---------- navigation ----------
+const SCREENS=['home','debrief','gym','flip','reset','pros','highlights','badges'];
+function show(name){
+  SCREENS.forEach(s=>{
+    const el=document.getElementById('scr-'+s);
+    if(el) el.classList.toggle('visible', s===name);
+  });
+  ['home','debrief','gym','highlights','badges'].forEach(n=>{
+    const b=document.getElementById('nav-'+n);
+    if(b) b.classList.toggle('active',
+      n===name || (n==='gym'&&['flip','reset','pros'].includes(name)));
+  });
+  window.scrollTo(0,0);
+  render();
+}
+
+// ---------- debrief wizard ----------
+let deb=null;
+const MISTAKE_NOTE = "Here's the rule of the debrief: mistakes aren't proof you're bad — they're <b>training data</b>. Pros watch their own mistakes on video on purpose, because a mistake tells you exactly what to train next. One mistake = one piece of data. It says nothing about you as a player.";
+function startDebrief(){
+  deb={step:0, sport:null, wins:['','',''], effort:0, data:'', train:'', mate:''};
+  show('debrief'); renderDebrief();
+}
+function renderDebrief(){
+  const dots=document.getElementById('dots');
+  dots.innerHTML=[0,1,2,3,4,5].map(i=>'<i class="'+(i<=deb.step?'on':'')+'"></i>').join('');
+  const el=document.getElementById('deb-steps');
+  const s=deb.step;
+  if(s===0){
+    el.innerHTML=`<h2>What did you play?</h2>
+    <div style="text-align:center; margin:10px 0">
+      ${['⚽ Soccer','🎾 Tennis','🎸 Guitar','📚 School','🌟 Other'].map(x=>
+        `<span class="chip ${deb.sport===x?'sel':''}" onclick="deb.sport='${x}';renderDebrief()">${x}</span>`).join('')}
+    </div>
+    <button class="big" onclick="debNext()" ${deb.sport?'':'disabled'}>Next</button>`;
+  } else if(s===1){
+    el.innerHTML=`<h2>Three things that went well</h2>
+    <p class="dim">This comes FIRST, always. Your brain spots mistakes automatically — spotting the good stuff is the skill you're training. Nothing is too small.</p>
+    ${[0,1,2].map(i=>`<input type="text" id="win${i}" value="${esc(deb.wins[i])}" placeholder="${['e.g. my first touch was clean','e.g. I kept chasing every ball','e.g. I stayed calm after going a break down'][i]}">`).join('')}
+    <button class="big" onclick="debWins()">Next</button>`;
+  } else if(s===2){
+    el.innerHTML=`<h2>Effort score</h2>
+    <p class="dim">Not the result. Not the mistakes. How hard did you try, out of 5? Effort is the only thing 100% in your control — so it's the score that matters most here.</p>
+    <div class="stars" id="stars">${[1,2,3,4,5].map(i=>`<span onclick="deb.effort=${i};renderDebrief()" class="${deb.effort>=i?'on':''}">⭐</span>`).join('')}</div>
+    <button class="big" onclick="debNext()" ${deb.effort?'':'disabled'}>Next</button>`;
+  } else if(s===3){
+    el.innerHTML=`<h2>Training data</h2>
+    <p class="dim">${MISTAKE_NOTE}</p>
+    <p><b>Pick ONE thing that didn't go the way you wanted:</b></p>
+    <textarea id="deb-data" placeholder="e.g. I rushed my serve when I got frustrated">${esc(deb.data)}</textarea>
+    <p><b>What will you train because of it?</b></p>
+    <textarea id="deb-train" placeholder="e.g. practise my serve routine — bounce, breathe, look at target">${esc(deb.train)}</textarea>
+    <button class="big" onclick="debData()">Next</button>`;
+  } else if(s===4){
+    el.innerHTML=`<h2>The teammate test</h2>
+    <p class="dim">Imagine your best mate played EXACTLY the game you just played — same good stuff, same mistakes. What would you honestly say to them?</p>
+    <textarea id="deb-mate" placeholder="e.g. You had a strong game — one rough patch doesn't wreck it.">${esc(deb.mate)}</textarea>
+    <p class="dim">Now here's the trick: you're allowed to say that to yourself. Same rules for you as for your mates.</p>
+    <button class="big" onclick="debMate()">Next</button>`;
+  } else {
+    el.innerHTML=`<h2>Debrief complete 🎉</h2>
+    <p><b>Went well:</b> ${deb.wins.filter(w=>w).map(esc).join(' · ')}</p>
+    <p><b>Effort:</b> ${'⭐'.repeat(deb.effort)}</p>
+    <p><b>Training next:</b> ${esc(deb.train)||'—'}</p>
+    <div class="quote">${esc(deb.mate)||''}</div>
+    <p class="dim">That's a pro-level review: honest about mistakes, honest about the good stuff too. Both halves are true at the same time.</p>
+    <button class="big" onclick="finishDebrief()">Bank it (+30 XP)</button>`;
+  }
+}
+function debNext(){ deb.step++; renderDebrief(); }
+function debWins(){
+  deb.wins=[0,1,2].map(i=>document.getElementById('win'+i).value.trim());
+  if(deb.wins.filter(w=>w).length<3){ alert('All three! They can be tiny — "I showed up and tried" counts.'); return; }
+  debNext();
+}
+function debData(){
+  deb.data=document.getElementById('deb-data').value.trim();
+  deb.train=document.getElementById('deb-train').value.trim();
+  debNext();
+}
+function debMate(){
+  deb.mate=document.getElementById('deb-mate').value.trim();
+  debNext();
+}
+function finishDebrief(){
+  S.debriefs.push({date:new Date().toISOString(), sport:deb.sport, wins:deb.wins,
+    effort:deb.effort, data:deb.data, train:deb.train, mate:deb.mate});
+  deb.wins.filter(w=>w).forEach(w=>S.highlights.push({t:w, d:new Date().toISOString(), from:'debrief'}));
+  save(); addXP(30,'+30 XP · Debrief banked!'); checkBadges(); show('home');
+}
+
+// ---------- thought flips ----------
+function saveFlip(){
+  const a=document.getElementById('flip-in').value.trim();
+  const c=document.getElementById('flip-out').value.trim();
+  if(!a||!c){ alert('Fill in the harsh thought and the flipped version.'); return; }
+  S.flips.push({from:a, to:c, d:new Date().toISOString()});
+  document.getElementById('flip-in').value='';
+  document.getElementById('flip-mate').value='';
+  document.getElementById('flip-out').value='';
+  save(); addXP(15,'+15 XP · Thought flipped!'); checkBadges(); renderFlips();
+}
+function renderFlips(){
+  const el=document.getElementById('flip-list');
+  el.innerHTML = S.flips.slice(-5).reverse().map(f=>
+    `<div class="flipcard"><div class="from">${esc(f.from)}</div><div class="to">→ ${esc(f.to)}</div></div>`).join('');
+}
+
+// ---------- reset move ----------
+const PHRASES=['Next ball','Flush it','Reset. Go.','New point','Play on','So what — next play'];
+const ACTIONS=['Clench fist, release','Tap the grass / court','Adjust socks or strings','Look up at the sky','Two bounces of the ball','Shake it off the fingers'];
+let selPhrase=null, selAction=null;
+function renderChips(){
+  document.getElementById('phrase-chips').innerHTML=PHRASES.map(p=>
+    `<span class="chip ${selPhrase===p?'sel':''}" onclick="selPhrase='${p}';renderChips()">${p}</span>`).join('');
+  document.getElementById('action-chips').innerHTML=ACTIONS.map(a=>
+    `<span class="chip ${selAction===a?'sel':''}" onclick="selAction='${a}';renderChips()">${a}</span>`).join('');
+}
+function saveReset(){
+  const p=document.getElementById('phrase-custom').value.trim()||selPhrase;
+  const a=document.getElementById('action-custom').value.trim()||selAction;
+  if(!p||!a){ alert('Pick (or write) a phrase and an action.'); return; }
+  S.reset={phrase:p, action:a};
+  save(); addXP(20,'+20 XP · Reset Move ready!'); checkBadges(); render();
+}
+function practiceReset(){
+  if(!S.reset){ alert('Save your Reset Move first!'); return; }
+  const out=document.getElementById('practice-out');
+  const steps=['🌬️ Slow breath out...','🗣️ "'+S.reset.phrase+'"','✋ '+S.reset.action,'✅ Gone. Next play.'];
+  let i=0; out.textContent=steps[0];
+  const iv=setInterval(()=>{
+    i++;
+    if(i>=steps.length){ clearInterval(iv); addXP(5,'+5 XP · Reset practised'); }
+    else out.textContent=steps[i];
+  }, 2500);
+}
+
+// ---------- pro files ----------
+const PROS=[
+ {t:'🇦🇷 Lionel Messi', s:'Messi has missed more than 30 penalties in his career — including one in the 2016 Copa América final, after which he briefly quit international football. He came back, kept shooting, and won the 2022 World Cup. Missing didn\'t make him a bad player. Quitting shots would have.'},
+ {t:'🎾 Roger Federer', s:'In a famous speech, Federer revealed that even in the years he was world No.1, he won only 54% of the points he played. Nearly half of everything he did was a "failure" — and he\'s one of the greatest ever. His rule: "When you lose a point, it\'s only a point. Move on."'},
+ {t:'🔴 Liverpool, Istanbul 2005', s:'Champions League final. Liverpool were 3–0 down to AC Milan at half-time. Everyone thought it was over — except the players. They scored 3 goals in 6 minutes and won on penalties. A terrible first half doesn\'t decide the match. Giving up does.'},
+ {t:'🏀 Michael Jordan', s:'"I\'ve missed more than 9,000 shots in my career. I\'ve lost almost 300 games. 26 times I was trusted to take the game-winning shot and missed. I\'ve failed over and over and over again in my life. And that is why I succeed."'},
+ {t:'🎾 Rafael Nadal', s:'Nadal is famous for his rituals — lining up his bottles, fixing his hair, bouncing the ball the same way every time. Why? They\'re reset moves. They give his brain something to do OTHER than replay the last point. You\'re building the same tool in the Mind Gym.'},
+ {t:'⚽ Mohamed Salah', s:'Salah misses far more shots than he scores — that\'s true of every striker in history. Analysts call good misses "good decisions with bad outcomes." Coaches WANT players who keep shooting. The player who stops trying things is the one who worries them.'},
+ {t:'📺 Every anime hero ever', s:'Think about any training arc: the hero starts by failing constantly. Falling, losing, getting back up — that IS the arc. Nobody watches a show where the hero is perfect in episode one. The failures are what make the power-up mean something. You\'re in your training arc right now.'},
+ {t:'🧠 The science bit', s:'Your brain has a built-in "negativity bias" — it remembers mistakes more strongly than wins, because thousands of years ago missing a danger was deadly. It\'s not evidence you played badly. It\'s just old brain wiring. The Highlight Reel exists to balance the scales.'},
+ {t:'🎮 Speedrunners', s:'People who speedrun games fail thousands of times on the same section — and they call each failed run "an attempt", never "a disaster". They know resets are the price of mastery. Imagine rage-quitting Mario after one missed jump. Ridiculous, right? Same logic applies on the pitch.'}
+];
+let proIdx=Math.floor(Math.random()*PROS.length);
+function nextPro(){ proIdx=(proIdx+1)%PROS.length; renderPro(); addXP(2); }
+function renderPro(){
+  const p=PROS[proIdx];
+  document.getElementById('prostory').innerHTML=`<h2>${p.t}</h2><p>${p.s}</p>`;
+}
+
+// ---------- highlights ----------
+function addHighlight(){
+  const v=document.getElementById('hl-in').value.trim();
+  if(!v) return;
+  S.highlights.push({t:v, d:new Date().toISOString()});
+  document.getElementById('hl-in').value='';
+  save(); addXP(10,'+10 XP · Saved to your reel!'); checkBadges(); renderHighlights();
+}
+function renderHighlights(){
+  const el=document.getElementById('hl-list');
+  el.innerHTML=S.highlights.slice(-20).reverse().map(h=>
+    `<div class="hl">⭐ ${esc(h.t)}<div class="d">${new Date(h.d).toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'})}</div></div>`).join('');
+}
+
+// ---------- badges ----------
+const BADGES=[
+ {id:'first-debrief', ico:'📝', t:'First Debrief', d:'Complete your first match debrief', f:()=>S.debriefs.length>=1},
+ {id:'five-debriefs', ico:'🗂️', t:'Film Room Regular', d:'Complete 5 debriefs', f:()=>S.debriefs.length>=5},
+ {id:'ten-debriefs', ico:'🎬', t:'Head Analyst', d:'Complete 10 debriefs', f:()=>S.debriefs.length>=10},
+ {id:'first-flip', ico:'🔄', t:'Mind Flipper', d:'Flip your first harsh thought', f:()=>S.flips.length>=1},
+ {id:'five-flips', ico:'🧠', t:'Thought Sensei', d:'Flip 5 harsh thoughts', f:()=>S.flips.length>=5},
+ {id:'reset', ico:'⚡', t:'Reset Move Unlocked', d:'Build your personal Reset Move', f:()=>!!S.reset},
+ {id:'ten-hl', ico:'⭐', t:'Highlight Reel', d:'Save 10 highlights', f:()=>S.highlights.length>=10},
+ {id:'thirty-hl', ico:'🌟', t:'Golden Reel', d:'Save 30 highlights', f:()=>S.highlights.length>=30},
+ {id:'lvl3', ico:'🏅', t:'Squad Player', d:'Reach level 3', f:()=>levelInfo().n>=3},
+ {id:'lvl5', ico:'👑', t:'Vice-Captain', d:'Reach level 5', f:()=>levelInfo().n>=5},
+ {id:'streak3', ico:'🔥', t:'On Fire', d:'3-day streak', f:()=>(S.bestStreak||0)>=3},
+ {id:'streak7', ico:'🌋', t:'Full Week Warrior', d:'7-day streak', f:()=>(S.bestStreak||0)>=7},
+ {id:'streak14', ico:'☄️', t:'Fortnight of Fire', d:'14-day streak', f:()=>(S.bestStreak||0)>=14},
+ {id:'streak30', ico:'🐉', t:'Dragon Month', d:'30-day streak', f:()=>(S.bestStreak||0)>=30},
+ {id:'backup', ico:'💾', t:'Save Point', d:'Make your first backup', f:()=>!!S.lastBackup}
+];
+function checkBadges(){
+  BADGES.forEach(b=>{
+    if(b.f() && !S.badges.includes(b.id)){
+      S.badges.push(b.id); save();
+      setTimeout(()=>addXP(25,'🎖️ Badge earned: '+b.t+'!'), 2000);
+    }
+  });
+}
+function renderBadges(){
+  document.getElementById('badge-list').innerHTML=BADGES.map(b=>
+    `<div class="badge ${S.badges.includes(b.id)?'earned':''}">
+      <div class="bico">${b.ico}</div>
+      <div><div class="bt">${b.t}</div><div class="bd">${b.d}</div></div>
+    </div>`).join('');
+}
+
+// ---------- misc ----------
+const MISSIONS=[
+ 'Save one highlight from today — anything counts.',
+ 'Practise your Reset Move once before training.',
+ 'Read one Pro File story.',
+ 'After your next game: debrief before dinner.',
+ 'Flip one harsh thought in the Mind Gym.',
+ 'Tell someone at home ONE thing you did well today.'
+];
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function render(){
+  const L=levelInfo();
+  document.getElementById('home-level').innerHTML='Level '+L.n+' · <span class="levelname">'+L.name+'</span>';
+  document.getElementById('xpfill').style.width=Math.max(2,L.pct)+'%';
+  document.getElementById('xptext').textContent=S.xp+' XP'+(L.next?' · '+L.next+' XP to next level':' · MAX LEVEL');
+  const alive=streakAlive();
+  document.getElementById('st-streak').textContent=(alive&&S.streak?'🔥':'')+(alive?S.streak:0);
+  const sn=document.getElementById('streak-note');
+  if(S.bestStreak>0 && !alive){
+    sn.textContent='Your flame is resting (best streak: '+S.bestStreak+' days). Do any drill today to relight it — pros restart after breaks all the time.';
+  } else if(alive && S.streak>=2){
+    sn.textContent='Streak rule: one rest day never breaks it. Even pros have recovery days.';
+  } else sn.textContent='';
+  const bn=document.getElementById('backup-note');
+  if(S.lastBackup){
+    const days=Math.round((new Date(localDay(new Date()))-new Date(S.lastBackup))/86400000);
+    bn.textContent='Last backup: '+(days===0?'today':days+' day'+(days===1?'':'s')+' ago')+'. '+(days>7?'Time for a new save point!':'Nice — your progress is safe.');
+  }
+  document.getElementById('st-debriefs').textContent=S.debriefs.length;
+  document.getElementById('st-highlights').textContent=S.highlights.length;
+  document.getElementById('st-flips').textContent=S.flips.length;
+  const day=new Date().getDay();
+  document.getElementById('mission').textContent=MISSIONS[day%MISSIONS.length];
+  if(S.reset){
+    document.getElementById('home-reset').innerHTML=
+      '🌬️ Breathe out → 🗣️ <b>"'+esc(S.reset.phrase)+'"</b> → ✋ '+esc(S.reset.action)+
+      '<br><span class="dim">10 seconds. Then the mistake is history.</span>';
+  }
+  renderFlips(); renderHighlights(); renderBadges(); renderPro(); renderChips();
+}
+render();
+if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
